@@ -1,0 +1,284 @@
+NEPALI SIGN LANGUAGE TRANSLATOR - DETAILED RUN GUIDE
+=====================================================
+
+MAIN PROJECT FOLDER
+-------------------
+C:\Users\acer\Documents\Codex\2026-06-28\files-mentioned-by-the-user-step
+
+Open PowerShell or Command Prompt in this folder before running the commands.
+
+To move into the folder from PowerShell:
+
+cd "C:\Users\acer\Documents\Codex\2026-06-28\files-mentioned-by-the-user-step"
+
+
+1. CHECK PYTHON
+---------------
+Run:
+
+python --version
+
+If Python is installed, you should see something like:
+
+Python 3.x.x
+
+If Python is not found, install Python from:
+https://www.python.org/downloads/
+
+During installation, tick:
+Add python.exe to PATH
+
+Then close and reopen PowerShell.
+
+
+2. CHECK OR INSTALL PIP
+-----------------------
+Run:
+
+python -m pip --version
+
+If pip works, continue to step 3.
+
+If pip is missing, run:
+
+python -m ensurepip --upgrade
+python -m pip install --upgrade pip
+
+Then check again:
+
+python -m pip --version
+
+
+3. INSTALL REQUIRED PACKAGES
+----------------------------
+Run this inside the project folder:
+
+python -m pip install -r requirements.txt
+
+This installs:
+- opencv-python
+- mediapipe
+- scikit-learn
+- pandas
+- numpy
+- pillow
+
+
+4. OPTION A - COLLECT DATA USING YOUR WEBCAM
+--------------------------------------------
+Use this if you want to personally show each sign to the camera.
+
+Run:
+
+python collect_data.py --labels Namaste Ka Kha Ga --samples 100
+
+What happens:
+- The webcam opens.
+- The program asks for one label at a time.
+- Hold the sign steady.
+- It collects 100 detected frames per label.
+- It saves the dataset as:
+
+nsl_dataset.csv
+
+You can change the labels. Example:
+
+python collect_data.py --labels Hello Thank_you Yes No --samples 100
+
+For Devanagari labels, if your terminal supports them:
+
+python collect_data.py --labels नमस्ते क ख ग --samples 100
+
+Press q in the camera window to stop early.
+
+
+5. OPTION B - COLLECT DATA FROM VIDEOS
+--------------------------------------
+Use this if you have videos in a folder called Sample_Videos.
+
+Create this folder inside the project folder:
+
+Sample_Videos
+
+Put your videos inside using this naming format:
+
+word_name.mp4
+
+Examples:
+
+Sample_Videos\Namaste.mp4
+Sample_Videos\Ka.mp4
+Sample_Videos\Kha.mp4
+Sample_Videos\Good_morning.mp4
+
+Then run:
+
+python collect_from_videos.py --video-folder Sample_Videos --output nsl_dataset.csv
+
+What happens:
+- The script reads every video in Sample_Videos.
+- The filename becomes the label.
+- Namaste.mp4 becomes label Namaste.
+- Good_morning.mp4 becomes label Good_morning.
+- It extracts hand landmarks from video frames.
+- It saves the dataset as:
+
+nsl_dataset.csv
+
+If you want underscores to become spaces, run:
+
+python collect_from_videos.py --video-folder Sample_Videos --label-style spaces --output nsl_dataset.csv
+
+Then Good_morning.mp4 becomes label:
+
+Good morning
+
+If detection is weak, run with preview:
+
+python collect_from_videos.py --video-folder Sample_Videos --frame-step 1 --preview --output nsl_dataset.csv
+
+Useful video options:
+
+Use every frame:
+python collect_from_videos.py --video-folder Sample_Videos --frame-step 1 --output nsl_dataset.csv
+
+Use every 5th frame:
+python collect_from_videos.py --video-folder Sample_Videos --frame-step 5 --output nsl_dataset.csv
+
+Limit to 100 saved hand frames per video:
+python collect_from_videos.py --video-folder Sample_Videos --max-frames-per-video 100 --output nsl_dataset.csv
+
+Flip frames horizontally:
+python collect_from_videos.py --video-folder Sample_Videos --flip --output nsl_dataset.csv
+
+
+6. TRAIN THE MODEL
+------------------
+After creating nsl_dataset.csv, run:
+
+python train_model.py --dataset nsl_dataset.csv --model nsl_model.pkl
+
+Short version:
+
+python train_model.py
+
+What happens:
+- The script reads nsl_dataset.csv.
+- It trains a Random Forest classifier.
+- It prints accuracy.
+- It saves the trained model as:
+
+nsl_model.pkl
+
+
+7. RUN LIVE TRANSLATION
+-----------------------
+After training, run:
+
+python translate_live.py --model nsl_model.pkl
+
+Short version:
+
+python translate_live.py
+
+What happens:
+- The webcam opens.
+- MediaPipe detects your hand.
+- The trained model predicts the sign.
+- The predicted label appears on screen.
+
+Press q in the camera window to quit.
+
+
+8. RUN LIVE TRANSLATION WITH DEVANAGARI FONT
+--------------------------------------------
+OpenCV may not display Nepali Devanagari text correctly by itself.
+Use this command if your labels are in Devanagari:
+
+python translate_live.py --model nsl_model.pkl --font "C:\Windows\Fonts\Nirmala.ttf"
+
+If that font file does not exist, check your Windows Fonts folder and use another Devanagari font.
+
+
+9. COMMON ERRORS AND FIXES
+--------------------------
+ERROR:
+python is not recognized
+
+FIX:
+Install Python and tick Add python.exe to PATH.
+Then reopen PowerShell.
+
+
+ERROR:
+No module named cv2 / mediapipe / pandas / sklearn
+
+FIX:
+Run:
+
+python -m pip install -r requirements.txt
+
+
+ERROR:
+module 'mediapipe' has no attribute 'solutions'
+
+FIX:
+This project already includes nsl_hands.py to support newer MediaPipe versions.
+Make sure you are running the updated collect_data.py or collect_from_videos.py in this folder.
+
+
+ERROR:
+Could not open camera index 0
+
+FIX:
+Try another camera number:
+
+python collect_data.py --camera 1 --labels Namaste Ka Kha Ga --samples 100
+
+or:
+
+python translate_live.py --camera 1
+
+
+ERROR:
+No hand landmarks were collected
+
+FIXES:
+- Use brighter lighting.
+- Keep your hand fully visible.
+- Use a plain background.
+- Move your hand closer to the camera.
+- For videos, try:
+
+python collect_from_videos.py --video-folder Sample_Videos --frame-step 1 --preview --output nsl_dataset.csv
+
+
+10. RECOMMENDED HACKATHON FLOW
+------------------------------
+If using videos:
+
+cd "C:\Users\acer\Documents\Codex\2026-06-28\files-mentioned-by-the-user-step"
+python -m pip install -r requirements.txt
+python collect_from_videos.py --video-folder Sample_Videos --frame-step 1 --max-frames-per-video 150 --output nsl_dataset.csv
+python train_model.py --dataset nsl_dataset.csv --model nsl_model.pkl
+python translate_live.py --model nsl_model.pkl
+
+If using webcam collection:
+
+cd "C:\Users\acer\Documents\Codex\2026-06-28\files-mentioned-by-the-user-step"
+python -m pip install -r requirements.txt
+python collect_data.py --labels Namaste Ka Kha Ga --samples 100
+python train_model.py --dataset nsl_dataset.csv --model nsl_model.pkl
+python translate_live.py --model nsl_model.pkl
+
+
+11. IMPORTANT NOTE ABOUT VIDEO SOURCES
+--------------------------------------
+If videos come from an external website, credit the source.
+For public release or commercial use, ask permission from the video owner.
+
+For a hackathon demo, keep the scope small and reliable:
+- 4 to 10 signs
+- clear videos
+- static or mostly static signs
+- enough samples per sign

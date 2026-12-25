@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+venv/
+.venv/
+
+# Dataset files
+*.npz
+*.csv
+*.json
+!video_labels.json
+
+# Trained models
+models/*.pt
+models/*.pkl
+
+# Logs
+*.txt
+!README.md
+!requirements.txt
+!words.txt
+!detailed_guide.txt
+!what_to_train.txt
+
+# MediaPipe model (downloaded automatically)
+models/hand_landmarker.task
+
+# Videos / samples
+samples/
+Sample_Videos/
+
+# Misc
+*.egg-info/
+.DS_Store
+nohup.out
+download_log.json
+failed_ids.txt
